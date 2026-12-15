@@ -567,11 +567,23 @@ internal class HermesBundle private constructor(private val b: ByteArray) {
          * On success the array holds the patched bytecode. On any failure it is restored
          * byte for byte, so the caller can always fall back to loading it unchanged.
          */
-        fun patchInPlace(bundle: ByteArray): Report = try {
-            HermesBundle(bundle).run()
-        } catch (t: Throwable) {
-            // Includes the Abort gates and any index that a malformed table could produce.
-            Report(false, "gold: bundle left un-patched - ${t.message ?: t.javaClass.simpleName}", emptyList())
+        fun patchInPlace(bundle: ByteArray): Report {
+            val patcher = HermesBundle(bundle)
+            return try {
+                patcher.run()
+            } catch (t: Throwable) {
+                // Includes the Abort gates and any index that a malformed table could
+                // produce - but also anything unforeseen thrown between `apply()` and the
+                // checks that follow it, which is the one window no gate covers. Putting
+                // the original bytes back here is idempotent, so the two `restore()` calls
+                // inside `run()` stay as the primary path and this is the backstop.
+                try {
+                    patcher.restore()
+                } catch (_: Throwable) {
+                    // Each site already holds its original bytes; nothing cheaper remains.
+                }
+                Report(false, "gold: bundle left un-patched - ${t.message ?: t.javaClass.simpleName}", emptyList())
+            }
         }
 
         /** True when [head] (the first 12 bytes of a file) starts an HBC v96 bundle. */
@@ -634,12 +646,19 @@ internal class HermesBundle private constructor(private val b: ByteArray) {
         private const val OP_LOAD_CONST_FALSE = 0x79
 
         /**
-         * Total byte length of every HBC v96 instruction, opcode 0..205, two hex digits
-         * each. Generated from the v96 operand table as `1 + sum(operand sizes)`, where
+         * Total byte length of every HBC v96 instruction, two hex digits each.
+         * Generated from the v96 operand table as `1 + sum(operand sizes)`, where
          * Reg8/UInt8/Addr8 = 1, UInt16 = 2, Reg32/UInt32/Addr32/Imm32 = 4, Double = 8.
          * An opcode past the end, or a zero, is unknown and aborts the walk - we never
          * guess a length. Validated against the supplied 1.247.3 bundle: 58,005 functions, with
          * every walk landing exactly on its end and no unknown opcodes.
+         *
+         * Entries 0x00..0xBF are the 192 opcodes a default build emits, and every one of
+         * them matches Hermes' own BytecodeList.def for bytecode version 96 byte for byte.
+         * The trailing 0xC0..0xCD are the optional `HERMES_RUN_WASM` group (Add32 .. Store32,
+         * all 4 bytes): a default bundle never contains them, and if one ever did, its
+         * length here is still correct. So the table is safe either way - it just reaches
+         * past the standard enum.
          *
          * Note `SwitchImm` (0x85, 18 bytes) appends its jump table AFTER the function's
          * byte size, in the padding before the next function, so a plain bounded walk is

@@ -16,6 +16,52 @@ When Locket is updated:
 
 Compatible updates using **Hermes bytecode v96** and the known semantic names are handled automatically. Unknown HBC versions or ambiguous/renamed targets fail closed and load the original bundle; LSPosed logs contain the exact reason.
 
+## Native builds (Locket 2.x)
+
+Locket 2.x is no longer React Native: the APK ships no `com.facebook.react.**` classes, no
+`.bundle` asset and no Hermes library, so there is nothing for the bundle patcher to find.
+Gold there resolves through Firebase Remote Config, read back from one immutable snapshot
+object built as `(long, Map<String, String>)` with a truthy `(String) -> boolean` accessor:
+
+```text
+gold = override || snapshot.a("android_gold_subscription_override")
+```
+
+The module scans the target's own dex at process start and resolves that snapshot class by
+shape - `(long, Map)` constructor, a `java.util.Map` field, a `(String)Z` accessor - because
+R8 renames it on every release (`q85` in 2.4.1). Measured on 2.4.1: 4 APKs scanned in 87 ms,
+exactly one candidate. It then applies an override table to that one map in the constructor
+(the layer that survives R8 inlining) and answers the accessor as a second layer:
+
+- `android_gold_subscription_override` -> `true`
+- the 12 feature gates the server ships `false` -> `true` (`beta_features_enabled`,
+  `moment_views_enabled`, `music_caption_enabled`, `overlay_navigator_enabled`,
+  `calendar_rewind_enabled`, `reply_moment_photo_enabled`,
+  `rollcall_memories_streaks_enabled`, `rollcall_tap_to_tag_enabled`,
+  `share_history_prompt_enabled`, `user_data_export_enabled`,
+  `android_user_data_export_enabled`, `widget_stale_state_enabled`)
+- history ads and their reporting -> `false`
+
+Everything else - other gates, experiment variants and the upsell configuration - passes
+through untouched. The table lives in `NativeGateHook.OVERRIDES`.
+
+The gold badge is not part of this: it is a per-user enum (`ProfileBadge.locket_gold`) written
+by the app's own `GoldBadgeRequest` call. Tapping the badge toggle with the module active
+sends that request, but the backend rejects it for an account without a real `Gold`
+entitlement and the toggle reverts within seconds. A local-display patch was not shipped;
+see `docs/badge-2.4.1.md` for the call sites.
+
+Native diagnostics in the LSPosed log:
+
+```text
+native gate: scanned 4 apk(s) in 67ms, 1 candidate(s)
+native gate: ctor q85.<init>(long, Map)
+native gate: snapshot rewritten, 15/15 overrides (348 keys)
+```
+
+A kill switch makes A/B possible on one build: `touch files/lx_gate_off` in the target app's
+data directory, restart Locket, and every gate read passes through unmodified.
+
 ## Supported loaders
 
 - `CatalystInstanceImpl.loadScriptFromAssets/File`

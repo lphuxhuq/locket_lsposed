@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">LocketX</string>
     <!-- Shown by the Xposed manager as the module description. -->
@@ -10,5 +10,9 @@
     <string name="scope_fmt">Scope: %1$s</string>
     <string name="request_scope">Request scope</string>
     <string name="hot_reload">Hot reload</string>
-    <string name="compatibility_profile">LocketX 1.3.0 | Auto-patch: source hash / HBC 96 | API 102\nsrc TuanMeta</string>
+    <string name="compatibility_profile">LocketX 1.4.1 | Auto-patch: source hash / HBC 96 | API 102\nsrc TuanMeta</string>
 </resources>
+
+
+
+

@@ -15,6 +15,10 @@ object HookRegistry {
         BundlePatchHook,
         // Gold badge, granted to the signed-in user only (never to friends).
         FirestoreBadgeHook,
+        // Native builds (2.x): resolve the feature snapshot from the app's own dex, then
+        // rewrite the Remote Config entries the server shipped off (and close the ad slots).
+        NativeGateHook,
+        // ClassProbeHook, // diagnostic only - see ClassProbeHook's doc; add back to map a build
     )
 
     val size: Int get() = hooks.size
