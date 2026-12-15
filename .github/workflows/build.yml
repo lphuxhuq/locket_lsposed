@@ -65,11 +65,12 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/lsposed_locket_gold.apk
           SHA=$(sha256sum dist/lsposed_locket_gold.apk | awk '{print $1}')
+          NOTES=$(printf '## LocketX %s\n\n**SHA-256 APK:** `%s`\n\nsrc TuanMeta\n' "${TAG#v}" "$SHA")
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/lsposed_locket_gold.apk --clobber
+            gh release edit "$TAG" --title "LocketX ${TAG#v}" --notes "$NOTES"
             echo "Updated existing release $TAG; APK sha256=$SHA"
           else
-            NOTES=$(printf '## LocketX %s\n\n**SHA-256 APK:** `%s`\n\nsrc TuanMeta\n' "${TAG#v}" "$SHA")
             gh release create "$TAG" dist/lsposed_locket_gold.apk \
               --title "LocketX ${TAG#v}" \
               --notes "$NOTES"
