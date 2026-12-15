@@ -1,0 +1,6 @@
+# Gradle wrapper: the shell script must stay LF so Linux CI can execute it.
+gradlew text eol=lf
+gradlew.bat text eol=crlf
+
+*.jar binary
+*.apk binary
