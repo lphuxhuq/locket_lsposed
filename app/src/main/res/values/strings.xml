@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">LocketX</string>
     <!-- Shown by the Xposed manager as the module description. -->
@@ -10,9 +10,16 @@
     <string name="scope_fmt">Scope: %1$s</string>
     <string name="request_scope">Request scope</string>
     <string name="hot_reload">Hot reload</string>
-    <string name="compatibility_profile">LocketX 1.4.1 | Auto-patch: source hash / HBC 96 | API 102\nsrc TuanMeta</string>
+    <string name="check_update">Check for updates</string>
+    <string name="update_checking">Checking GitHub releases\u2026</string>
+    <string name="update_up_to_date">Up to date (v%1$s)</string>
+    <string name="update_check_failed">Could not read the latest GitHub release</string>
+    <string name="update_downloading">Downloading LocketX %1$s\u2026</string>
+    <string name="update_download_failed">Update download failed: %1$s</string>
+    <string name="update_ready">Downloaded LocketX %1$s - opening installer</string>
+    <string name="update_allow_install">Allow LocketX to install unknown apps, then return</string>
+    <string name="compatibility_profile">LocketX 1.4.2 | Auto-patch: source hash / HBC 96 | API 102\nsrc TuanMeta</string>
 </resources>
-
 
 
 

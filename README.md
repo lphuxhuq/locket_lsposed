@@ -94,6 +94,19 @@ Release output:
 app/build/outputs/apk/release/app-release.apk
 ```
 
+## Auto update
+
+The manager screen checks the latest GitHub release when it starts (and on **Check for
+updates**). When the release tag is newer than the installed version it downloads the APK
+asset to the app cache and opens the system installer; the first run asks for the
+"install unknown apps" permission. Network failures only change the status line.
+
+## Automatic release asset
+
+Pushing a `v*` tag, or publishing a GitHub release, runs the build workflow in
+`.github/workflows/build.yml`. On success it creates the release if missing and uploads
+`lsposed_locket_gold.apk` (or replaces the asset on an existing release, `--clobber`).
+
 ## Update diagnostics
 
 Filter LSPosed module logs for `LocketX`. A successful first load after an APK update includes:

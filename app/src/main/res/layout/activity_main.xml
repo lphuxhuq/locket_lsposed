@@ -45,5 +45,19 @@
             android:layout_marginTop="8dp"
             android:enabled="false"
             android:text="@string/hot_reload" />
+
+        <TextView
+            android:id="@+id/update_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:textAppearance="?android:textAppearanceSmall" />
+
+        <Button
+            android:id="@+id/check_update"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/check_update" />
     </LinearLayout>
 </ScrollView>

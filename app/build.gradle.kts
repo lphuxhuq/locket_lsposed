@@ -1,4 +1,4 @@
-﻿import java.util.Properties
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.agp.app)
@@ -24,8 +24,8 @@ android {
         // libxposed api requires minSdk 26.
         minSdk = 26
         targetSdk = 37
-        versionCode = 10
-        versionName = "1.4.1"
+        versionCode = 11
+        versionName = "1.4.2"
     }
 
     signingConfigs {
@@ -84,8 +84,8 @@ dependencies {
     // Not transitive from the AARs above; needed for @RequiresApi etc.
     compileOnly(libs.androidx.annotation)
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
 }
-
 
 
 
