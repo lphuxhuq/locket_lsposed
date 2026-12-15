@@ -107,6 +107,12 @@ Pushing a `v*` tag, or publishing a GitHub release, runs the build workflow in
 `.github/workflows/build.yml`. On success it creates the release if missing and uploads
 `lsposed_locket_gold.apk` (or replaces the asset on an existing release, `--clobber`).
 
+The workflow signs with a persistent key when the repository secrets are present:
+`SIGNING_KEYSTORE_BASE64`, `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS`,
+`SIGNING_KEY_PASSWORD` (base64 of the keystore file, then its passwords and alias).
+Without them the build falls back to the runner's debug key, whose signature changes per
+run and therefore cannot update an installed APK.
+
 ## Update diagnostics
 
 Filter LSPosed module logs for `LocketX`. A successful first load after an APK update includes:
