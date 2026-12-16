@@ -18,8 +18,8 @@
     <string name="update_download_failed">Update download failed: %1$s</string>
     <string name="update_ready">Downloaded LocketX %1$s - opening installer</string>
     <string name="update_allow_install">Allow LocketX to install unknown apps, then return</string>
-    <string name="compatibility_profile">LocketX 1.4.2 | Auto-patch: source hash / HBC 96 | API 102\nsrc TuanMeta</string>
+    <string name="audio_capture_channel">Microphone capture</string>
+    <string name="audio_capture_notification">Microphone bridge ready for Locket video</string>
+    <string name="compatibility_profile">LocketX 1.4.3 | Auto-patch: source hash / HBC 96 | API 102\nsrc TuanMeta</string>
 </resources>
-
-
 

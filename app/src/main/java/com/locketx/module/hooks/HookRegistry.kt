@@ -2,6 +2,7 @@ package com.locketx.module.hooks
 
 import io.github.libxposed.api.XposedInterface.HookHandle
 import io.github.libxposed.api.XposedModule
+import com.locketx.module.video.NativeVideoHook
 
 /**
  * The single place where hooks are declared.
@@ -18,6 +19,8 @@ object HookRegistry {
         // Native builds (2.x): resolve the feature snapshot from the app's own dex, then
         // rewrite the Remote Config entries the server shipped off (and close the ad slots).
         NativeGateHook,
+        // Native builds (2.x): 30 s video limit and microphone audio muxed on finalize.
+        NativeVideoHook,
         // ClassProbeHook, // diagnostic only - see ClassProbeHook's doc; add back to map a build
     )
 

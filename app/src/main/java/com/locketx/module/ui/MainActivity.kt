@@ -1,7 +1,9 @@
 package com.locketx.module.ui
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -13,6 +15,7 @@ import com.locketx.module.R
 import com.locketx.module.ServiceHolder
 import com.locketx.module.update.UpdateFileProvider
 import com.locketx.module.update.UpdateManager
+import com.locketx.module.video.AudioCaptureService
 import io.github.libxposed.service.XposedService
 import java.io.File
 
@@ -46,11 +49,17 @@ class MainActivity : Activity(), ServiceHolder.Listener {
         checkUpdateBtn = findViewById(R.id.check_update)
         checkUpdateBtn.setOnClickListener { checkForUpdate() }
         status.text = getString(R.string.status_checking)
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQUEST_AUDIO_PERMISSION)
+        }
     }
 
     override fun onStart() {
         super.onStart()
         ServiceHolder.addListener(this)
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            startAudioBridge()
+        }
         if (!updateCheckStarted) {
             updateCheckStarted = true
             checkForUpdate()
@@ -218,4 +227,30 @@ class MainActivity : Activity(), ServiceHolder.Listener {
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+
+    private fun startAudioBridge() {
+        try {
+            startForegroundService(Intent(this, AudioCaptureService::class.java))
+        } catch (_: Throwable) {
+            // The bridge is optional; video still records without audio if it cannot start.
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_AUDIO_PERMISSION &&
+            grantResults.isNotEmpty() &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED
+        ) {
+            startAudioBridge()
+        }
+    }
+
+    private companion object {
+        const val REQUEST_AUDIO_PERMISSION = 1001
+    }
 }

@@ -45,6 +45,21 @@ exactly one candidate. It then applies an override table to that one map in the 
 Everything else - other gates, experiment variants and the upsell configuration - passes
 through untouched. The table lives in `NativeGateHook.OVERRIDES`.
 
+## Video recording (Locket 2.x)
+
+- **30-second limit.** Locket 2.4.1 hard-codes a 2.5 s cap in three places: the capture
+  state's `videoDurationMillis`, the auto-stop coroutine, and `FileOutputOptions` duration.
+  The module rewrites all three to 30 s and suppresses the 2.5 s auto-stop, so CameraX records
+  until the 30 s duration event.
+- **Audio on posted videos.** Locket does not declare `RECORD_AUDIO`, so its CameraX pipeline
+  is silent. LocketX declares the permission in its own app, records the microphone in a
+  foreground helper service, and exposes it to the hook over a loopback socket
+  (`127.0.0.1:38913`). On the recording Finalize event the hook muxes an AAC track into the
+  MP4, and a second hook keeps the track from being removed by Locket's Media3 transcoder.
+  Open LocketX once after installing to grant the microphone permission and start the
+  bridge; the foreground notification must stay alive while recording. Video bitrate is
+  capped to keep the 30 s result under Locket's 6 MiB upload check.
+
 The gold badge is not part of this: it is a per-user enum (`ProfileBadge.locket_gold`) written
 by the app's own `GoldBadgeRequest` call. Tapping the badge toggle with the module active
 sends that request, but the backend rejects it for an account without a real `Gold`

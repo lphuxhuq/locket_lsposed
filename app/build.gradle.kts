@@ -24,8 +24,8 @@ android {
         // libxposed api requires minSdk 26.
         minSdk = 26
         targetSdk = 37
-        versionCode = 11
-        versionName = "1.4.2"
+        versionCode = 12
+        versionName = "1.4.3"
     }
 
     signingConfigs {
@@ -86,6 +86,5 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
 }
-
 
 
