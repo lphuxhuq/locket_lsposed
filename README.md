@@ -50,7 +50,8 @@ through untouched. The table lives in `NativeGateHook.OVERRIDES`.
 - **30-second limit.** Locket 2.4.1 hard-codes a 2.5 s cap in three places: the capture
   state's `videoDurationMillis`, the auto-stop coroutine, and `FileOutputOptions` duration.
   The module rewrites all three to 30 s and suppresses the 2.5 s auto-stop, so CameraX records
-  until the 30 s duration event.
+  until the 30 s duration event. The camera-screen progress ring is seeded from `ol2` and is
+  also rewritten to 30 s; it is Choreographer-driven and independent of the encoder clock.
 - **Audio on posted videos.** Locket does not declare `RECORD_AUDIO`, so its CameraX pipeline
   is silent. LocketX declares the permission in its own app, records the microphone in a
   foreground helper service, and exposes it to the hook over a loopback socket

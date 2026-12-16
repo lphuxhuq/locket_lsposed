@@ -49,6 +49,7 @@ object NativeVideoHook : LocketHook {
     private const val TIMER_CLASS = "di2"
     private const val CONTROLLER_CLASS = "ql2"
     private const val MEDIA_ITEM_CLASS = "dt4"
+    private const val PROGRESS_CLASS = "ol2"
 
     private const val TARGET_DURATION_MS = 30_000L
     private const val AUDIO_PORT = AudioCaptureService.PORT
@@ -75,10 +76,14 @@ object NativeVideoHook : LocketHook {
     @Volatile
     private var mediaItemClass: Class<*>? = null
 
+    @Volatile
+    private var progressClass: Class<*>? = null
+
     private val loggedDuration = AtomicBoolean(false)
     private val loggedBitrate = AtomicBoolean(false)
     private val loggedStopCaller = AtomicBoolean(false)
     private val loggedRemoveAudio = AtomicBoolean(false)
+    private val loggedProgress = AtomicBoolean(false)
     private val sessions = ConcurrentHashMap<Any, Session>()
 
     private data class Session(val videoFile: File, val context: Context)
@@ -190,6 +195,20 @@ object NativeVideoHook : LocketHook {
             ctx.warn("video: media-item ${MEDIA_ITEM_CLASS} constructor not found")
         }
 
+        val progress = ctx.findClass(PROGRESS_CLASS)
+        val progressCtor = progress?.declaredConstructors?.firstOrNull {
+            it.parameterTypes.size == 4 &&
+                it.parameterTypes[0] == Long::class.javaPrimitiveType &&
+                it.parameterTypes[2] == Long::class.javaPrimitiveType
+        }
+        if (progress != null && progressCtor != null) {
+            progressClass = progress
+            out.add(progressCtor)
+            ctx.log("video: camera-progress duration hook ${progress.name}")
+        } else {
+            ctx.warn("video: camera-progress ${PROGRESS_CLASS} constructor not found")
+        }
+
         return out
     }
 
@@ -267,6 +286,21 @@ object NativeVideoHook : LocketHook {
                     }
                 }
                 chain.proceed()
+            }
+            target.declaringClass === progressClass && target is java.lang.reflect.Constructor<*> -> {
+                val args = chain.args.toTypedArray()
+                // ol2(long captureId, ql2 controller, long durationMs, i92 camera)
+                // seeds hec.b, the Choreographer-driven progress ring; stock is 2.5 s.
+                if (args.size >= 4 && args[2] is Long) {
+                    if (loggedProgress.compareAndSet(false, true)) {
+                        module.log(
+                            Log.INFO, ModuleEntry.TAG,
+                            "video: camera progress ${args[2]} -> $TARGET_DURATION_MS ms",
+                        )
+                    }
+                    args[2] = TARGET_DURATION_MS
+                }
+                chain.proceed(args)
             }
             else -> chain.proceed()
         }
